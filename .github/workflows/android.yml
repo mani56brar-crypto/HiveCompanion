@@ -1,0 +1,47 @@
+
+name: Build Hive Utilities APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'HiveUtilities-All-Modes-Android-Project.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract Android project
+        run: unzip -q HiveUtilities-All-Modes-Android-Project.zip
+
+      - name: Build APK
+        working-directory: HiveUtilities-All-Modes
+        run: gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hive-Utilities-APK
+          path: HiveUtilities-All-Modes/app/build/outputs/apk/debug/app-debug.apk
